@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Buku Koor - Gereja Firman Allah</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#1a358e">
+  <style>
+    :root {
+      --bg: #e6dec8;
+      --surface: #f4efe1;
+      --text: #141414;
+      --muted: #5c5546;
+      --accent: #1a358e;
+      --border: #141414;
+      --shadow: rgba(20, 20, 20, 0.08);
+    }
+    body.dark {
+      --bg: #161512;
+      --surface: #22201b;
+      --text: #efe9d8;
+      --muted: #a69d88;
+      --accent: #6ea1ff;
+      --border: #4a4438;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--shadow) 1px, transparent 0);
+      background-size: 16px 16px;
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; color: var(--text); }
+    .brand span { font-size: 0.72rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      width: 36px; height: 36px; font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .search-box {
+      width: 100%; padding: 12px 14px; font-size: 1rem;
+      border: 2px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text);
+      margin-bottom: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 9px 6px; font-size: 0.82rem; font-weight: 700;
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .song-list { display: flex; flex-direction: column; gap: 8px; }
+    .song-item {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .song-item:active { transform: scale(0.99); }
+    .song-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .song-num {
+      background: var(--accent); color: #fff; font-weight: 800;
+      font-size: 0.8rem; padding: 4px 8px; border-radius: 6px; min-width: 38px; text-align: center;
+    }
+    .song-title { font-weight: 700; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fav-star { font-size: 1.2rem; color: var(--muted); padding-left: 8px; }
+    .fav-star.active { color: #d97706; }
+
+    /* Reader View */
+    #reader-view { display: none; }
+    .reader-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .btn {
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .lyric-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 12px; padding: 18px 16px; margin-bottom: 14px;
+    }
+    .lyric-header { border-bottom: 1.5px dashed var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .lyric-badge { color: var(--accent); font-weight: 800; font-size: 0.85rem; }
+    .lyric-title { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .lyric-body { white-space: pre-wrap; line-height: 1.65; font-size: 1.05rem; font-weight: 500; }
+    .nav-bottom { display: flex; justify-content: space-between; gap: 10px; }
+    .nav-bottom .btn { flex: 1; padding: 11px; }
+
+    /* Modal Info */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 14px; padding: 20px; max-width: 440px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .modal-card h3 { color: var(--accent); margin-bottom: 4px; }
+    .modal-card p { font-size: 0.88rem; line-height: 1.5; margin: 10px 0; }
+    .empty-msg { text-align: center; padding: 30px 10px; color: var(--muted); font-weight: 600; }
+    .fallback-box {
+      margin-top: 16px; padding: 12px; border: 1.5px dashed var(--border);
+      border-radius: 10px; text-align: center; font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>KOOR-KOOR</h1>
+    <span>GEREJA FIRMAN ALLAH • 2027</span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleTheme()" title="Mode Gelap/Terang">🌓</button>
+    <button class="icon-btn" onclick="openInfo()" title="Tentang Aplikasi">ⓘ</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Daftar Lagu -->
+  <div id="list-view">
+    <input type="text" id="searchInput" class="search-box" placeholder="Cari nomor, judul, atau lirik lagu..." oninput="renderList()">
+    <div class="tabs">
+      <button class="tab active" id="tab-all" onclick="setTab('all')">Semua (<span id="count-all">0</span>)</button>
+      <button class="tab" id="tab-fav" onclick="setTab('fav')">⭐ Favorit (<span id="count-fav">0</span>)</button>
+      <button class="tab" id="tab-recent" onclick="setTab('recent')">🕒 5 Terakhir</button>
+    </div>
+    <div id="songList" class="song-list">
+      <div class="empty-msg">Memuat daftar lagu...</div>
+    </div>
+    <div id="fallbackBox" class="fallback-box" style="display:none;">
+      Gagal memuat otomatis. Pilih file <b>search.xml</b> manual:<br><br>
+      <input type="file" accept=".xml" onchange="loadManualXML(event)">
+    </div>
+  </div>
+
+  <!-- Tampilan Lirik -->
+  <div id="reader-view">
+    <div class="reader-bar">
+      <button class="btn" onclick="closeReader()">← Daftar Lagu</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" onclick="changeFont(-0.1)">A-</button>
+        <button class="btn" onclick="changeFont(0.1)">A+</button>
+        <button class="btn" id="readerFavBtn" onclick="toggleCurrentFav()">☆</button>
+      </div>
+    </div>
+    <div class="lyric-card">
+      <div class="lyric-header">
+        <div class="lyric-badge" id="readerNum">Lagu #1</div>
+        <div class="lyric-title" id="readerTitle">Judul Lagu</div>
+      </div>
+      <div class="lyric-body" id="readerBody">Lirik lagu...</div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn" onclick="navSong(-1)">‹ Sebelumnya</button>
+      <button class="btn btn-accent" onclick="navSong(1)">Berikutnya ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Info -->
+<div id="infoModal" class="modal" onclick="if(event.target===this) closeInfo()">
+  <div class="modal-card">
+    <h3>Buku Koor</h3>
+    <div style="font-size:0.8rem; font-weight:700; color:var(--muted);">Gereja Firman Allah • Versi 2.0 (2027)</div>
+    <p>Puji dan syukur ke hadirat Tuhan Yesus Kristus atas kasih karunia dan penyertaan-Nya, sehingga penyusunan koor-koor GFA ini dapat diselesaikan dengan baik.</p>
+    <p>Lagu koor-koor GFA memiliki peran penting dalam ibadah dan kehidupan iman sehari-hari, yaitu sebagai sarana memuji Tuhan, mengungkapkan syukur, dan membangun persekutuan jemaat.</p>
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <div style="font-size:0.78rem; color:var(--muted);">Dikembangkan Oleh</div>
+      <div style="font-weight:800; font-size:1rem;">Hudaezra Derly Dores</div>
+    </div>
+    <button class="btn btn-accent" style="width:100%; margin-top:14px;" onclick="closeInfo()">Tutup</button>
+  </div>
+</div>
+
+<script>
+  let songs = [];
+  let currentTab = 'all';
+  let currentIndex = 0;
+  let fontSize = parseFloat(localStorage.getItem('gfa_font')) || 1.05;
+  let favorites = JSON.parse(localStorage.getItem('gfa_favs') || '[]');
+  let recents = JSON.parse(localStorage.getItem('gfa_recents') || '[]');
+
+  if (localStorage.getItem('gfa_dark') === '1') document.body.classList.add('dark');
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('gfa_dark', document.body.classList.contains('dark') ? '1' : '0');
+  }
+
+  function cleanText(raw) {
+    return raw.replace(/s\?bab/gi, "s'bab").replace(/t\?lah/gi, "t'lah")
+      .replace(/s\?gala/gi, "s'gala").replace(/s\?lalu/gi, "s'lalu")
+      .replace(/s\?lama/gi, "s'lama").replace(/s\?mua/gi, "s'mua")
+      .replace(/s\?karang/gi, "s'karang").replace(/b\?ri/gi, "b'ri")
+      .replace(/b\?lum/gi, "b'lum").replace(/p\?rintah/gi, "p'rintah")
+      .replace(/p\?nuh/gi, "p'nuh").replace(/t\?rang/gi, "t'rang")
+      .replace(/t\?rima/gi, "t'rima").replace(/s\?bagai/gi, "s'bagai")
+      .replace(/„tuk/g, "'tuk").replace(/„kan/g, "'kan").trim();
+  }
+
+  function parseXML(xmlText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, 'text/xml');
+    const pages = doc.querySelectorAll('page');
+    const parsed = [];
+    pages.forEach((p, idx) => {
+      const cleaned = cleanText(p.textContent || '');
+      const lines = cleaned.split('\n').map(l => l.trim());
+      const firstLine = lines.find(l => l.length > 0) || `Lagu ${idx + 1}`;
+      const match = firstLine.match(/^(\d+)\.\s*(.+)$/);
+      const num = match ? parseInt(match[1], 10) : idx + 1;
+      const title = match ? match[2].trim() : firstLine;
+      const bodyStart = lines.indexOf(firstLine) + 1;
+      const lyrics = lines.slice(bodyStart).join('\n').trim();
+      parsed.push({ num, title, lyrics });
+    });
+    if (parsed.length > 0) {
+      songs = parsed;
+      localStorage.setItem('gfa_songs_cache', JSON.stringify(songs));
+      updateCounts();
+      renderList();
+    }
+  }
+
+  async function initSongs() {
+    const cached = localStorage.getItem('gfa_songs_cache');
+    if (cached) {
+      songs = JSON.parse(cached);
+      updateCounts();
+      renderList();
+    }
+    try {
+      const res = await fetch('./search.xml');
+      if (!res.ok) throw new Error('Not found');
+      const text = await res.text();
+      parseXML(text);
+    } catch (e) {
+      if (songs.length === 0) {
+        document.getElementById('songList').innerHTML = '<div class="empty-msg">File search.xml belum dimuat.</div>';
+        document.getElementById('fallbackBox').style.display = 'block';
+      }
+    }
+  }
+
+  function loadManualXML(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      parseXML(ev.target.result);
+      document.getElementById('fallbackBox').style.display = 'none';
+    };
+    reader.readAsText(file);
+  }
+
+  function updateCounts() {
+    document.getElementById('count-all').textContent = songs.length;
+    document.getElementById('count-fav').textContent = favorites.length;
+  }
+
+  function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderList();
+  }
+
+  function renderList() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const listEl = document.getElementById('songList');
+    let filtered = songs;
+
+    if (currentTab === 'fav') {
+      filtered = songs.filter(s => favorites.includes(s.num));
+    } else if (currentTab === 'recent') {
+      filtered = recents.map(n => songs.find(s => s.num === n)).filter(Boolean);
+    }
+
+    if (q) {
+      filtered = filtered.filter(s =>
+        String(s.num).includes(q) ||
+        s.title.toLowerCase().includes(q) ||
+        s.lyrics.toLowerCase().includes(q)
+      );
+    }
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-msg">Tidak ada lagu ditemukan.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(s => {
+      const isFav = favorites.includes(s.num);
+      return `<div class="song-item" onclick="openSong(${s.num})">
+        <div class="song-info">
+          <span class="song-num">${s.num}</span>
+          <span class="song-title">${s.title}</span>
+        </div>
+        <span class="fav-star ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav(${s.num})">${isFav ? '★' : '☆'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function openSong(num) {
+    const idx = songs.findIndex(s => s.num === num);
+    if (idx === -1) return;
+    currentIndex = idx;
+    const s = songs[idx];
+
+    recents = [num, ...recents.filter(n => n !== num)].slice(0, 5);
+    localStorage.setItem('gfa_recents', JSON.stringify(recents));
+
+    document.getElementById('readerNum').textContent = `Lagu #${s.num}`;
+    document.getElementById('readerTitle').textContent = s.title;
+    document.getElementById('readerBody').textContent = s.lyrics;
+    document.getElementById('readerBody').style.fontSize = fontSize + 'rem';
+    updateReaderFavBtn();
+
+    document.getElementById('list-view').style.display = 'none';
+    document.getElementById('reader-view').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  function closeReader() {
+    document.getElementById('reader-view').style.display = 'none';
+    document.getElementById('list-view').style.display = 'block';
+    renderList();
+  }
+
+  function navSong(dir) {
+    const next = currentIndex + dir;
+    if (next >= 0 && next < songs.length) openSong(songs[next].num);
+  }
+
+  function changeFont(delta) {
+    fontSize = Math.min(1.8, Math.max(0.8, +(fontSize + delta).toFixed(2)));
+    localStorage.setItem('gfa_font', fontSize);
+    document.getElementById('readerBody').style.fontSize = fontSize + 'rem';
+  }
+
+  function toggleFav(num) {
+    if (favorites.includes(num)) favorites = favorites.filter(n => n !== num);
+    else favorites.push(num);
+    localStorage.setItem('gfa_favs', JSON.stringify(favorites));
+    updateCounts();
+    renderList();
+  }
+
+  function toggleCurrentFav() {
+    if (!songs[currentIndex]) return;
+    toggleFav(songs[currentIndex].num);
+    updateReaderFavBtn();
+  }
+
+  function updateReaderFavBtn() {
+    const s = songs[currentIndex];
+    const isFav = s && favorites.includes(s.num);
+    const btn = document.getElementById('readerFavBtn');
+    btn.textContent = isFav ? '★ Favorit' : '☆ Favorit';
+    btn.style.color = isFav ? '#d97706' : '';
+  }
+
+  function openInfo() { document.getElementById('infoModal').style.display = 'flex'; }
+  function closeInfo() { document.getElementById('infoModal').style.display = 'none'; }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+  initSongs();
+</script>
+</body>
+</html>

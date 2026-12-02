@@ -1,0 +1,16 @@
+{
+  "name": "Buku Koor - Gereja Firman Allah",
+  "short_name": "Koor-koor GFA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e6dec8",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
